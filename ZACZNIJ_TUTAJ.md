@@ -1,3 +1,5 @@
+> Gałąź 2.7.0: aktualny stan opisuje [docs/ZMIANY-2.7.0.md](docs/ZMIANY-2.7.0.md). Lista wymagań poniżej nadal obowiązuje, a wskazówki o `GeminiLiveClient` i osadzonym APK dotyczą kodu 2.3.25 z gałęzi main.
+
 # LOCO — projekt do dokończenia przez inne AI
 
 ## Ostatnia poprawka oceniania

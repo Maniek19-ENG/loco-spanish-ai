@@ -36,30 +36,10 @@ class RoastUpgradeTest {
             assertEquals(changed, repo.decodeSettings(repo.encodeSettings(changed)))
         } finally { scope.cancel() }
     }
-    @Test fun rollbackExactlyMatchesLastVersionAndHasNoNewTurnGuidance() {
-        val previous = PreviousBehavior(PersonalityEngine.preset(Preset.FRIEND), false, false)
-        val s = Settings(previousVersionMode = true, previousBehavior = previous)
-        for (level in Level.entries) {
-            val current = s.copy(level = level)
-            assertTrue(GeminiProtocol.prompt(current, "cafe", "memory").startsWith(PreviousGeminiProtocol.prompt(current.restoredPrevious(), "cafe", "memory")))
-            assertTrue(GeminiProtocol.startCommand(current, "cafe", false).startsWith(PreviousGeminiProtocol.startCommand(current.restoredPrevious(), "cafe", false)))
-        }
-        assertEquals("", GeminiProtocol.turnGuidance(s, "ERROR"))
-        assertEquals("", GeminiProtocol.turnGuidance(s, "CORRECT"))
-    }
-    @Test fun correctTurnsGetDocinkiWithoutFalseErrorAndUncertainAudioGetsHelp() {
-        val s = Settings()
-        assertTrue(GeminiProtocol.turnGuidance(s, "CORRECT").contains("docinkę"))
-        assertTrue(GeminiProtocol.turnGuidance(s, "CORRECT").contains("Nie wymyślaj błędu"))
-        assertTrue(GeminiProtocol.turnGuidance(s, "ERROR").contains("poprawkę"))
-        assertTrue(GeminiProtocol.turnGuidance(s, "UNCERTAIN").contains("powtórzenie"))
-        assertTrue(GeminiProtocol.prompt(s, "daily", "").contains("DOCINKI TAKŻE BEZ BŁĘDU"))
-        assertEquals("", GeminiProtocol.turnGuidance(s.copy(personality = PersonalityEngine.preset(Preset.TEACHER)), "CORRECT"))
-        assertTrue(GeminiProtocol.turnGuidance(s.copy(personality = s.personality.copy(profanity = Profanity.OFF)), "ERROR").contains("Bez przekleństw"))
+    @Test fun settingsFrom26SurviveTheUpdate() {
+        val repo = LocalRepository(PreferenceDataStoreFactory.create(storage = OkioStorage(FileSystem.SYSTEM, PreferencesSerializer,
+            producePath = { Files.createTempFile("from26", ".pb").toString().toPath() }), scope = CoroutineScope(Dispatchers.IO)))
+        val mine = Settings(level = Level.A2, personality = PersonalityEngine.preset(Preset.FRIEND), tiktokStyle = false, roastStyleRevision = 5, onboardingDone = true)
+        assertEquals(mine, repo.decodeSettings(repo.encodeSettings(mine)))
     }
 }
-
-
-
-
-

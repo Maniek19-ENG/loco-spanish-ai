@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         StartupDiagnostics.install(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.rgb(1, 7, 8)))
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.rgb(8, 2, 2)))
         setContent { LocoApp(vm) }
     }
     override fun onStop() {

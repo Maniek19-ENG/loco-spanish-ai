@@ -43,7 +43,7 @@ class LocalRepository(private val store: DataStore<Preferences>) {
         if (needsBehaviorUpgrade) value = value.copy(audioRoute = AudioRoutePreference.AUTO, legacyBehavior = false, behaviorRevision = 2)
         val needsRoastUpgrade = raw != null && runCatching {
             val json = JsonParser.parseString(raw).asJsonObject
-            !json.has("roastStyleRevision") || json.get("roastStyleRevision").asInt < 6
+            !json.has("roastStyleRevision") || json.get("roastStyleRevision").asInt < 5
         }.getOrDefault(true)
         if (needsRoastUpgrade) value = value.copy(
             previousBehavior = value.previousBehavior ?: PreviousBehavior(value.personality, value.autoCorrection, value.legacyBehavior),
@@ -60,4 +60,3 @@ class LocalRepository(private val store: DataStore<Preferences>) {
     }; Unit }
     suspend fun deleteHistory() { store.edit { it.remove(libraryKey) } }
 }
-

@@ -46,14 +46,14 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val Lime = Color(0xFF19E6D0)
-private val NeonSoft = Color(0xFF80FFF2)
-private val ElectricBlue = Color(0xFF77A8D9)
-private val Ink = Color(0xFF010708)
-private val Muted = Color(0xFF8BAEAD)
-private val Panel = Color(0xE608191C)
-private val PanelStrong = Color(0xFF071215)
-private val Hairline = Color(0x334DFFF0)
+private val Accent = Color(0xFFFF4A38)
+private val Soft = Color(0xFFFFA090)
+private val Amber = Color(0xFFFFC46B)
+private val Ink = Color(0xFF080202)
+private val Muted = Color(0xFFD6BAB4)
+private val Panel = Color(0xE61C0A09)
+private val PanelStrong = Color(0xFF160808)
+private val Hairline = Color(0x55FF5A48)
 
 @Composable fun LocoApp(vm: LocoViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -89,12 +89,12 @@ private val Hairline = Color(0x334DFFF0)
         if (active) window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
-    MaterialTheme(colorScheme = darkColorScheme(primary = Lime, onPrimary = Ink, background = Ink,
-        onBackground = Color(0xFFE9FFFC), surface = PanelStrong, surfaceVariant = Panel, onSurface = Color(0xFFE9FFFC), secondary = ElectricBlue,
+    LocoTheme(colorScheme = darkColorScheme(primary = Accent, onPrimary = Ink, background = Ink,
+        onBackground = Color(0xFFFFF4F0), surface = PanelStrong, surfaceVariant = Panel, onSurface = Color(0xFFFFF4F0), secondary = Amber,
         outline = Hairline, error = Color(0xFFFF746C))) {
         Box(Modifier.fillMaxSize().background(Ink)) {
-        NeonBackdrop()
-        Scaffold(containerColor = Color.Transparent, contentColor = Color(0xFFE9FFFC), bottomBar = {
+        Backdrop()
+        Scaffold(containerColor = Color.Transparent, contentColor = Color(0xFFFFF4F0), bottomBar = {
             if (!active && settings.onboardingDone) NavigationBar(containerColor = PanelStrong.copy(alpha = .96f), tonalElevation = 0.dp) {
                 listOf("Start" to "◉", "Scenariusze" to "▤", "Osobowość" to "✦", "Postępy" to "↗", "Ustawienia" to "⚙").forEach { (name, icon) ->
                     NavigationBarItem(selected = page == name, onClick = { page = name }, icon = { Text(icon, fontSize = 22.sp) },
@@ -102,12 +102,12 @@ private val Hairline = Color(0x334DFFF0)
                 }
             }
         }) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).then(if(active && !editingPersonality && settings.onboardingDone) Modifier else Modifier.verticalScroll(pageScroll)).padding(horizontal = 22.dp, vertical = 16.dp),
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(pageScroll).padding(horizontal = 22.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 if (!ready) { CircularProgressIndicator(); Text(notice.ifBlank { "Wczytuję Twoje ustawienia…" }); return@Column }
                 if (!settings.onboardingDone) {
                     Header("¡HOLA!", "Zacznij od rozmowy.")
-                    VoiceOrb(VoicePhase.LISTENING)
+                    UltronOrb(VoicePhase.LISTENING, 230.dp)
                     Text("Hiszpański od zera. Po Twojemu.", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                     Text("Możesz mówić po polsku. LOCO podpowie zdanie po hiszpańsku i pomoże Ci je przećwiczyć.", color = Muted)
                     InfoCard("Głos generowany przez AI", "Rozmawiasz przez internet z Gemini. Użyj klucza z projektu Free Tier bez płatnych rozliczeń. Darmowy limit ustala Google. Audio i krótkie notatki z nauki trafiają do Google; historia zapisuje się na telefonie. Bez komputera i bez abonamentu API.")
@@ -125,7 +125,7 @@ private val Hairline = Color(0x334DFFF0)
                         PersonalityScreen(settings, vm)
                         Button(onClick = vm::resumeAfterPersonality, modifier = Modifier.fillMaxWidth()) { Text("ZASTOSUJ I WRÓĆ DO ROZMOWY") }
                     }
-                    else if (active) LiveScreen(seconds, Scenarios.get(scenario).title, (if (settings.previousVersionMode) settings.restoredPrevious().personality else settings.forDialog().personality), vm) { endDialog = true }
+                    else if (active) LiveScreen(vm, seconds, Scenarios.get(scenario).title) { endDialog = true }
                     else when (page) {
                         "Start" -> HomeScreen(settings, library, vm, scenario, { vm.selected.value = it }, { begin() }, { page = "Osobowość" })
                         "Scenariusze" -> ScenarioScreen(scenario) { vm.selected.value = it; page = "Start" }
@@ -137,35 +137,35 @@ private val Hairline = Color(0x334DFFF0)
             }
         }
         if (endDialog) AlertDialog(onDismissRequest = { endDialog = false }, title = { Text("Zakończyć rozmowę?") },
-            text = { Text("Zapiszemy czas, transkrypcję i obserwacje nauczyciela.") },
+            text = { Text("Uciekasz? Dobra. Zapiszemy czas, transkrypcję i obserwacje nauczyciela.") },
             confirmButton = { TextButton(onClick = { endDialog = false; vm.finish() }) { Text("Zakończ") } },
             dismissButton = { TextButton(onClick = { endDialog = false }) { Text("Rozmawiaj dalej") } })
         }
     }
 }
-@Composable private fun NeonBackdrop() {
+@Composable private fun Backdrop() {
     Canvas(Modifier.fillMaxSize()) {
-        drawRect(Brush.verticalGradient(listOf(Color(0xFF010506), Color(0xFF021013), Color(0xFF010708))))
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF070101), Color(0xFF160605), Color(0xFF080202))))
         drawCircle(
             brush = Brush.radialGradient(
-                listOf(Color(0x3322D9D0), Color(0x14138E91), Color.Transparent),
+                listOf(Color(0x33E03020), Color(0x14901810), Color.Transparent),
                 center = Offset(size.width * .5f, size.height * .28f),
                 radius = size.width * .85f
             ),
             center = Offset(size.width * .5f, size.height * .28f), radius = size.width * .85f
         )
-        drawLine(ElectricBlue.copy(alpha = .55f), Offset(1f, 0f), Offset(1f, size.height), 2f)
-        drawLine(ElectricBlue.copy(alpha = .55f), Offset(size.width - 1f, 0f), Offset(size.width - 1f, size.height), 2f)
+        drawLine(Amber.copy(alpha = .55f), Offset(1f, 0f), Offset(1f, size.height), 2f)
+        drawLine(Amber.copy(alpha = .55f), Offset(size.width - 1f, 0f), Offset(size.width - 1f, size.height), 2f)
     }
 }
 @Composable private fun Header(kicker: String, title: String) {
-    Text(kicker, color = Lime, letterSpacing = 3.5.sp, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-    Text(title, style = MaterialTheme.typography.headlineLarge, color = Color(0xFFE9FFFC), fontWeight = FontWeight.Bold)
+    Text(kicker, color = Accent, letterSpacing = 3.5.sp, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    Text(title, style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFFF4F0), fontWeight = FontWeight.Bold)
 }
 @Composable private fun InfoCard(title: String, body: String) {
     Surface(color = Panel, shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Hairline), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text(title, color = NeonSoft, fontWeight = FontWeight.SemiBold); Text(body, color = Muted, style = MaterialTheme.typography.bodyMedium)
+            Text(title, color = Soft, fontWeight = FontWeight.SemiBold); Text(body, color = Muted, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -178,21 +178,21 @@ private fun duration(seconds: Long) = "%02d:%02d".format(seconds / 60, seconds %
         AssistChip(onClick = {}, label = { Text("${progress.streak} dni z rzędu") })
     }
     PersonalityCard(settings.forDialog().personality, personality)
-    if(settings.tiktokStyle && !settings.previousVersionMode) InfoCard("STYL Z FILMIKÓW — WŁĄCZONY", "Szyderczy nauczyciel • roast 100 • mocne przekleństwa")
+    if(settings.tiktokStyle && !settings.previousVersionMode) InfoCard("STYL Z FILMIKÓW: WŁĄCZONY", "Szyderczy nauczyciel • roast 100 • mocne przekleństwa")
     Surface(color = Panel, shape = RoundedCornerShape(28.dp), border = BorderStroke(1.dp, Hairline)) {
         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("TWOJA NASTĘPNA RUNDA", fontSize = 11.sp, letterSpacing = 2.sp, color = Muted)
             Text(Scenarios.get(selected).title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(Scenarios.get(selected).goal, color = Muted)
-            Text("Ty próbujesz. LOCO szydzi, poprawia i rzuca kolejne wyzwanie. Nie znasz słowa? Zapytaj po polsku.", color = Lime)
+            Text("Ty próbujesz, LOCO się załamuje, poprawia i każe jeszcze raz. Nie znasz słowa? Zapytaj po polsku. I tak ma z ciebie ubaw.", color = Accent)
             Button(onClick = start, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp), shape = RoundedCornerShape(16.dp)) { Text("ROZPOCZNIJ ROZMOWĘ", fontWeight = FontWeight.Bold) }
         }
     }
     Text("Dziś: ${duration(progress.todaySeconds)} rozmowy", style = MaterialTheme.typography.titleLarge)
     Text("Wybierz kierunek", fontWeight = FontWeight.Bold)
     Choices(listOf("free" to "Luźna rozmowa", "maintenance" to "Praca", "restaurant" to "Restauracja", "daily" to "Codzienna rozmowa"), selected, select)
-    InfoCard("Ostatnia sesja", library.sessions.lastOrNull()?.let { "${Scenarios.get(it.scenarioId).title} • ${duration(it.durationSeconds)}" } ?: "Twoja pierwsza rozmowa dopiero przed Tobą.")
-    InfoCard("Ostatnio ćwiczone słowa", library.sessions.asReversed().asSequence().flatMap { it.learning.asSequence() }.filter { it.kind == "word" }.map { it.term }.distinct().take(6).joinToString(" • ").ifBlank { "Tutaj pojawią się słowa z Twoich rozmów." })
+    InfoCard("Ostatnia sesja", library.sessions.lastOrNull()?.let { "${Scenarios.get(it.scenarioId).title} • ${duration(it.durationSeconds)}" } ?: "Zero rozmów. Hiszpański sam ci do głowy nie wejdzie.")
+    InfoCard("Ostatnio ćwiczone słowa", library.sessions.asReversed().asSequence().flatMap { it.learning.asSequence() }.filter { it.kind == "word" }.map { it.term }.distinct().take(6).joinToString(" • ").ifBlank { "Pusto. Papuga ma na start trzy." })
 }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable private fun Choices(items: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
@@ -204,8 +204,8 @@ private fun duration(seconds: Long) = "%02d:%02d".format(seconds / 60, seconds %
     Header("18 SYTUACJI", "Hiszpański do życia.")
     Text("Poziom przy scenariuszu to sugerowana trudność. LOCO dopasuje zadania do Twojego poziomu.", color = Muted)
     Scenarios.all.forEach { scenario ->
-        Surface(onClick = { select(scenario.id) }, color = if (selected == scenario.id) Color(0xFF073337) else Panel,
-            border = BorderStroke(1.dp, if (selected == scenario.id) Lime.copy(alpha = .65f) else Hairline), shape = RoundedCornerShape(18.dp)) {
+        Surface(onClick = { select(scenario.id) }, color = if (selected == scenario.id) Color(0xFF43140F) else Panel,
+            border = BorderStroke(1.dp, if (selected == scenario.id) Accent.copy(alpha = .65f) else Hairline), shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("${scenario.title}  /  ${scenario.level}", fontWeight = FontWeight.SemiBold)
                 Text(scenario.goal, color = Muted, style = MaterialTheme.typography.bodyMedium)
@@ -213,120 +213,15 @@ private fun duration(seconds: Long) = "%02d:%02d".format(seconds / 60, seconds %
         }
     }
 }
-@Composable private fun ConversationOrb(flow:kotlinx.coroutines.flow.StateFlow<Float>,phase:VoicePhase) {
-    val level by flow.collectAsStateWithLifecycle()
-    VoiceOrb(phase,audioLevel=level)
-}
 @Composable private fun PersonalityCard(p: Personality, edit: () -> Unit) {
     Surface(color = Panel, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Hairline), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("CHARAKTER LOCO • ${p.preset.label}", fontWeight = FontWeight.Bold, color = Lime)
+            Text("CHARAKTER LOCO • ${p.preset.label}", fontWeight = FontWeight.Bold, color = Accent)
             Text("Roast: ${if(p.roastMode) "${p.roast}/100" else "wyłączony"} • Przekleństwa: ${p.profanity.label}")
             Text("Sarkazm ${p.sarcasm} • Bezczelność ${p.cheek} • Korekta ${p.correction}", color = Muted, fontSize = 12.sp)
             OutlinedButton(onClick = edit, modifier = Modifier.fillMaxWidth()) { Text("ZMIEŃ CHARAKTER I PRZEKLEŃSTWA") }
         }
     }
-}
-@OptIn(ExperimentalLayoutApi::class)
-@Composable private fun ColumnScope.LiveScreen(seconds: Long, title: String, personality: Personality, vm: LocoViewModel, end: () -> Unit) {
-    LiveConversationScreen(seconds,title,personality,vm.liveUi,vm.lessonDisplay,vm.liveTranscript,vm.audioLevel,vm::editPersonality,vm::mute,vm::retry,vm::lessonAction,end,vm::wordPresented)
-}
-@OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun ColumnScope.LiveConversationScreen(
-    seconds:Long,title:String,personality:Personality,
-    uiState:kotlinx.coroutines.flow.StateFlow<VoiceState>,lesson:kotlinx.coroutines.flow.StateFlow<LessonDisplay>,
-    transcript:kotlinx.coroutines.flow.StateFlow<List<Transcript>>,level:kotlinx.coroutines.flow.StateFlow<Float>,
-    editPersonality:()->Unit,mute:()->Unit,retry:()->Unit,action:(com.locospanish.ai.tutor.LessonAction)->Unit,end:()->Unit,onWordPresented:(String,String)->Unit={_,_->}
-) {
-    val state by uiState.collectAsStateWithLifecycle()
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("LOCO / LIVE", color = Lime, letterSpacing = 3.5.sp, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        }
-        Surface(color = Lime.copy(alpha = .1f), border = BorderStroke(1.dp, Lime.copy(alpha = .55f)), shape = RoundedCornerShape(50)) {
-            Text(duration(seconds), Modifier.padding(horizontal = 13.dp, vertical = 7.dp), color = NeonSoft, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        }
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("${personality.preset.label} • roast ${if(personality.roastMode) personality.roast else 0}/100", color = Muted, fontSize = 12.sp)
-            Text(state.message, color = Muted, fontSize = 12.sp, maxLines = if(state.phase==VoicePhase.ERROR) Int.MAX_VALUE else 1)
-        }
-        TextButton(onClick = editPersonality) { Text("CHARAKTER", letterSpacing = 1.sp, fontSize = 11.sp) }
-    }
-    LiveWordCard(lesson,retry,onWordPresented)
-    Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-    val correctionVisible=state.learning.isNotEmpty()
-    ConversationOrb(level,if(correctionVisible) VoicePhase.ERROR else state.phase)
-    Surface(color = Panel, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, Hairline), modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)) {
-        Row(Modifier.padding(horizontal = 18.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Canvas(Modifier.size(8.dp)) { drawCircle(if (state.phase == VoicePhase.ERROR) Color(0xFFFF746C) else Lime) }
-            Text(if (state.muted) "MIKROFON WYŁĄCZONY" else state.phase.label, color = if (state.phase == VoicePhase.ERROR) Color(0xFFFF746C) else NeonSoft,
-                fontWeight = FontWeight.Bold, letterSpacing = 3.sp, fontSize = 12.sp)
-        }
-    }
-    Text(when { state.taskPending -> "Przygotowuję zadanie. Jeszcze nie odpowiadaj."; state.currentWord.isBlank() && state.taskError.isNotBlank() -> "Ponów pobieranie słów przyciskiem nad kulą."; state.reviewMode -> "Odpowiedz po hiszpańsku. Możesz poprosić o wyjaśnienie lub pominąć pytanie."; else -> "Odpowiedz po wzorcu słowa. Możesz też zadać pytanie." }, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Muted, fontSize = 12.sp)
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = mute, modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Hairline)) {
-            Text(if (state.muted) "WŁĄCZ MIKROFON" else "WYCISZ", fontSize = 12.sp)
-        }
-        Button(onClick = end, modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B181B), contentColor = Color(0xFFFFA7A1))) { Text("ZAKOŃCZ", fontSize = 12.sp) }
-    }
-    if (state.phase == VoicePhase.ERROR) Button(onClick = retry, modifier = Modifier.fillMaxWidth()) { Text("SPRÓBUJ PONOWNIE") }
-    Text("SZYBKIE PODPOWIEDZI", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        LiveAction("Powtórz",state.connected) { action(com.locospanish.ai.tutor.LessonAction.REPEAT) }
-        LiveAction("Wolniej",state.connected) { action(com.locospanish.ai.tutor.LessonAction.SLOWER) }
-        LiveAction("Nie rozumiem",state.connected) { action(com.locospanish.ai.tutor.LessonAction.EXPLAIN) }
-        LiveAction("Po polsku",state.connected) { action(com.locospanish.ai.tutor.LessonAction.TRANSLATE) }
-        LiveAction(if(state.reviewMode) "Wróć do nauki" else "Odpytaj mnie",state.connected) { action(if(state.reviewMode) com.locospanish.ai.tutor.LessonAction.RESUME else com.locospanish.ai.tutor.LessonAction.REVIEW) }
-        LiveAction(if(state.reviewMode) "Pomiń" else "Dalej",state.connected && !state.reviewCompleted) { action(com.locospanish.ai.tutor.LessonAction.NEXT) }
-    }
-    Text("TRANSKRYPCJA", color = NeonSoft, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-    Text("Automatyczny zapis może zawierać błędy. Tekst AI może wyprzedzać głos.", color = Muted, fontSize = 12.sp)
-    ConversationTranscript(transcript)
-
-    }
-}
-@Composable internal fun LiveWordCard(flow:kotlinx.coroutines.flow.StateFlow<LessonDisplay>,retry:(()->Unit)?=null,onWordPresented:(String,String)->Unit={_,_->}) {
-    val word by flow.collectAsStateWithLifecycle()
-    DisposableEffect(Unit) { onDispose { onWordPresented("","") } }
-    LaunchedEffect(word.word,word.meaning,word.pending,word.review) {
-        if(word.word.isNotBlank() && word.meaning.isNotBlank() && !word.pending) {
-            withFrameNanos { };withFrameNanos { }
-            onWordPresented(word.word,word.meaning)
-        }
-    }
-    Column(Modifier.fillMaxWidth().heightIn(min=80.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-        if(word.error.isNotBlank()) {
-            Text(word.error,color=Color(0xFFFFA7A1))
-            if(retry!=null) OutlinedButton(onClick=retry) { Text("POBIERZ SŁOWA PONOWNIE") }
-        }
-        if(word.pending) Text("Pobieram nowe hasło. Jeszcze nie odpowiadaj.",color=Muted)
-        if(word.review) {
-            Text(if(word.completed) "Odpytywanie zakończone" else "Odpytywanie ${word.index+1}/${word.total}",color=NeonSoft,fontWeight=FontWeight.Bold)
-            Text(if(word.completed) "Poprawne: ${word.correct}/${word.total}" else "Jak powiesz po hiszpańsku „${word.meaning}”?",color=Color(0xFFE9FFFC),fontSize=21.sp,textAlign=TextAlign.Center)
-        } else if(word.word.isNotBlank()) {
-            Text(if(word.pending || word.error.isNotBlank()) "OSTATNIE HASŁO" else "POWIEDZ PO HISZPAŃSKU",color=Muted,fontSize=10.sp,letterSpacing=1.sp)
-            Text(word.word,color=NeonSoft,fontSize=26.sp,fontWeight=FontWeight.Bold)
-            Text(word.meaning,color=Muted,fontSize=16.sp)
-        } else Text(if(word.error.isNotBlank()) "Użyj przycisku POBIERZ SŁOWA PONOWNIE powyżej." else "Pobieram zadanie…",color=Muted)
-    }
-}
-@Composable private fun ConversationTranscript(flow:kotlinx.coroutines.flow.StateFlow<List<Transcript>>) {
-    val transcript by flow.collectAsStateWithLifecycle()
-    if(transcript.isEmpty()) Text("Tutaj pojawi się Wasza rozmowa.",color=Muted)
-    transcript.forEach { line -> key(line.id) { InfoCard(if(line.role=="user") "Ty" else "LOCO${if(line.interrupted) " • przerwano" else ""}",line.text.ifBlank { "Rozpoznaję wypowiedź…" }) } }
-}
-@Composable private fun LiveAction(label: String, enabled: Boolean, action: () -> Unit) {
-    OutlinedButton(onClick = action, enabled = enabled, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, Hairline), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
-        Text(label, fontSize = 12.sp)
-    }
-}
-@Composable private fun HelpButton(label: String, enabled: Boolean, action: () -> Unit) {
-    OutlinedButton(onClick = action, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(label) }
 }
 @Composable private fun PersonalityScreen(settings: Settings, vm: LocoViewModel) {
     val p = settings.personality
@@ -334,13 +229,13 @@ private fun duration(seconds: Long) = "%02d:%02d".format(seconds / 60, seconds %
     val sampling by vm.sampling.collectAsStateWithLifecycle()
     fun change(transform: (Personality) -> Personality) = vm.changePersonality(transform)
     Header("TWÓJ NAUCZYCIEL", "Ustaw charakter.")
-    Toggle("Styl z filmików — szyderczy roast", settings.tiktokStyle && !settings.previousVersionMode) { vm.setFilmStyle(it) }
+    Toggle("Styl z filmików: szyderczy roast", settings.tiktokStyle && !settings.previousVersionMode) { vm.setFilmStyle(it) }
     Text("Włączenie ustawia mocne docinki i przekleństwa. Profil, korekta i pozostałe suwaki pozostają niezależne; możesz je potem dostosować bez wyłączania trybu.", color = Muted)
     Text("Każdy poziom wybierasz osobno. Zmiany zapisują się automatycznie. Gotowy profil ustawia wszystkie suwaki; potem możesz je dostosować.", color = Muted)
     Choices(Preset.entries.map { it.name to it.label }, p.preset.name) {
         vm.selectPersonality(Preset.valueOf(it))
     }
-    Toggle("Roast — docinki i wyśmiewanie błędów", p.roastMode) { vm.setRoast(it) }
+    Toggle("Roast: docinki i wyśmiewanie błędów", p.roastMode) { vm.setRoast(it) }
 
     Text("Przekleństwa", fontWeight = FontWeight.Bold)
     Choices(Profanity.entries.map { it.name to it.label }, p.profanity.name) { val value=Profanity.valueOf(it); change { current -> current.copy(profanity = value) } }
@@ -393,8 +288,7 @@ private fun duration(seconds: Long) = "%02d:%02d".format(seconds / 60, seconds %
     Choices(AudioRoutePreference.entries.map { it.name to it.label }, s.audioRoute.name) { vm.update(s.copy(audioRoute = AudioRoutePreference.valueOf(it))) }
     Text("Automatycznie wybiera podłączone słuchawki. Opcja Bluetooth wymusza mikrofon i dźwięk w słuchawkach; jeśli nie są połączone, aplikacja użyje telefonu.", color = Muted)
     Toggle("Poprzedni styl rozmowy (tryb zgodności)", s.previousVersionMode) { vm.update(s.copy(previousVersionMode = it, tiktokStyle = false)) }
-    Text(if (s.previousVersionMode) "Włączony poprzedni styl i zapisany charakter. Wyłącz, aby korzystać z nowych docinków." else "Działa nowy styl docinków. Ten przełącznik zmienia styl rozmowy. Powrót do poprzedniej aktualizacji 2.3.24 oraz awaryjnej 2.3.8 jest dostępny poniżej. Postępy i ustawienia pozostają w telefonie.", color = Muted)
-    RollbackCard()
+    Text(if (s.previousVersionMode) "Włączony poprzedni styl i zapisany charakter. Wyłącz, aby korzystać z nowych docinków." else "Działa nowy styl docinków. Przełącznik włącza dawny styl rozmowy, bez pytań na ekranie i bez odpytywania.", color = Muted)
     HorizontalDivider()
     Text("Gemini • własna aplikacja", style = MaterialTheme.typography.titleLarge)
     Text("Model: "+GeminiProtocol.MODEL+". Łączy się z Google przez internet. Abonament Gemini Pro nie jest potrzebny.", color = Muted)
@@ -421,15 +315,15 @@ private fun duration(seconds: Long) = "%02d:%02d".format(seconds / 60, seconds %
     var visibleSessions by rememberSaveable { mutableIntStateOf(30) }
     var expanded by rememberSaveable { mutableStateOf("") }
     Header("KAŻDA ROZMOWA SIĘ LICZY", "Twoje postępy.")
-    if (p.sessions == 0) { InfoCard("Jeszcze czysta karta", "Rozpocznij pierwszą rozmowę. Pokażemy tu rzeczywisty czas nauki, ćwiczone słowa i obserwacje nauczyciela."); return }
+    if (p.sessions == 0) { InfoCard("Statystyki: rozpacz", "Nie ma czego liczyć. Odbądź choć jedną rozmowę, to zobaczysz tu czas nauki, słowa i pełną listę swoich zbrodni na gramatyce."); return }
     InfoCard("${duration(p.seconds)} rozmowy", "${p.sessions} sesji • ${p.streak} dni z rzędu • ${p.repetitions} powtórek • ${p.practiceTurns} wypowiedzi")
-    InfoCard("Poznane / przećwiczone słowa (${p.words.size})", p.words.joinToString(" • ").ifBlank { "Brak zapisanych słów." })
-    InfoCard("Już znasz — bez ciągłego odpytywania (${p.masteredWords.size})",p.masteredWords.joinToString(" • ").ifBlank { "Słowa pojawią się tutaj po potwierdzonym poprawnym użyciu." })
+    InfoCard("Poznane / przećwiczone słowa (${p.words.size})", p.words.joinToString(" • ").ifBlank { "Brak słów. Dosłownie." })
+    InfoCard("Już znasz, bez ciągłego odpytywania (${p.masteredWords.size})",p.masteredWords.joinToString(" • ").ifBlank { "Słowa pojawią się tutaj po potwierdzonym poprawnym użyciu." })
     Text("Obserwacje AI mogą być niedokładne. Poziom zmieniasz samodzielnie w Ustawieniach.", color = Muted, fontSize = 12.sp)
     InfoCard("Najczęstsze błędy", p.errors.groupingBy { it.term }.eachCount().toList().sortedByDescending { it.second }.take(6)
-        .joinToString("\n") { "${it.first} — ${it.second}×" }.ifBlank { "Brak zaobserwowanych błędów." })
-    InfoCard("Najtrudniejsze słowa", p.difficult.take(8).joinToString("\n") { "${it.first} — ${it.second}×" }.ifBlank { "Brak zapisanych trudności." })
-    InfoCard("Ukończone scenariusze (${p.completed.size}/18)", p.completed.joinToString(" • ") { Scenarios.get(it).title }.ifBlank { "Żaden cel nie został jeszcze potwierdzony przez nauczyciela." })
+        .joinToString("\n") { "${it.first}: ${it.second}×" }.ifBlank { "Brak błędów. Albo jesteś geniuszem, albo jeszcze nic nie powiedziałeś." })
+    InfoCard("Najtrudniejsze słowa", p.difficult.take(8).joinToString("\n") { "${it.first}: ${it.second}×" }.ifBlank { "Na razie nic cię nie pokonało. Daj temu chwilę." })
+    InfoCard("Ukończone scenariusze (${p.completed.size}/18)", p.completed.joinToString(" • ") { Scenarios.get(it).title }.ifBlank { "Zero ukończonych. Nauczyciel czeka i zdążył już osiwieć." })
     Text("Ostatnie błędy", style = MaterialTheme.typography.titleLarge)
     p.errors.takeLast(5).asReversed().forEach { InfoCard("${it.term} → ${it.correction}", "${it.explanation}\nDowód: ${it.evidence}") }
     Text("Historia sesji", style = MaterialTheme.typography.titleLarge)
@@ -442,10 +336,3 @@ private fun duration(seconds: Long) = "%02d:%02d".format(seconds / 60, seconds %
     }
     if(library.sessions.size > visibleSessions) OutlinedButton(onClick = { visibleSessions += 30 }) { Text("Pokaż wcześniejsze sesje") }
 }
-
-
-
-
-
-
-

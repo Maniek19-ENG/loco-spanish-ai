@@ -75,10 +75,4 @@ data class Library(val sessions: List<Session> = emptyList())
 enum class VoicePhase(val label: String) { IDLE("GOTOWY"), CONNECTING("ŁĄCZĘ"), LISTENING("SŁUCHAM"), THINKING("MYŚLĘ"), SPEAKING("MÓWIĘ"), RECONNECTING("PONAWIAM"), ERROR("BRAK POŁĄCZENIA") }
 data class VoiceState(val phase: VoicePhase = VoicePhase.IDLE, val connected: Boolean = false,
     val muted: Boolean = false, val message: String = "", val transcript: List<Transcript> = emptyList(),
-    val learning: List<LearningEvent> = emptyList(), val completed: Boolean = false, val currentWord: String = "", val currentMeaning: String = "", val audioLevel: Float = 0f, val reviewMode:Boolean=false, val reviewCompleted:Boolean=false, val reviewIndex:Int=0, val reviewTotal:Int=0, val reviewCorrect:Int=0,val taskPending:Boolean=false,val taskError:String="")
-
-
-/** Only values that belong to the lesson card, independent of streamed transcript text. */
-data class LessonDisplay(val word:String="",val meaning:String="",val review:Boolean=false,val completed:Boolean=false,val index:Int=0,val total:Int=0,val correct:Int=0,val pending:Boolean=false,val error:String="") {
- companion object { fun from(s:VoiceState)=LessonDisplay(s.currentWord,s.currentMeaning,s.reviewMode,s.reviewCompleted,s.reviewIndex,s.reviewTotal,s.reviewCorrect,s.taskPending,s.taskError) }
-}
+    val learning: List<LearningEvent> = emptyList(), val completed: Boolean = false)

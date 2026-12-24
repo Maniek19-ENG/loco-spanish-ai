@@ -19,13 +19,8 @@ import java.util.UUID
 class LocoViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = LocalRepository(app.locoStore)
     private val access = AccessTokenStore(app)
-    private val realtime = GeminiLiveClient(app, viewModelScope,waitForLessonCard=true)
+    private val realtime = GeminiLiveClient(app, viewModelScope)
     val voice = realtime.state
-    val audioLevel=realtime.audioLevel
-    private val display=LiveDisplay(realtime.state,viewModelScope)
-    val lessonDisplay=display.lesson
-    val liveUi=display.controls
-    val liveTranscript=display.transcript
     val settings = MutableStateFlow(Settings())
     val library = MutableStateFlow(Library())
     val progress=library.mapLatest { value -> withContext(Dispatchers.Default) { com.locospanish.ai.repository.ProgressCalculator.calculate(value) } }
@@ -119,18 +114,17 @@ class LocoViewModel(app: Application) : AndroidViewModel(app) {
             finally { current = null; finishing = false }
         }
     }
-    fun wordPresented(word:String,meaning:String) { realtime.wordPresented(word,meaning) }
-    fun retry() { if(voice.value.connected && voice.value.taskError.isNotBlank()) realtime.retryTask() else if(active.value && preparing?.isActive!=true) connectPrepared(false) }
-    private data class Prepared(val memory:String,val words:List<String>,val review:List<com.locospanish.ai.tutor.LessonWord>,val comments:List<String>)
+    fun retry() { if(active.value && preparing?.isActive!=true) connectPrepared(false) }
+    private data class Prepared(val memory:String,val review:List<com.locospanish.ai.tutor.LessonWord>)
     private fun connectPrepared(reset:Boolean) {
         preparing?.cancel()
         val chosen=settings.value.forDialog();val scenario=selected.value;val history=library.value
         realtime.preparing()
         preparing=viewModelScope.launch {
             try {
-                val data=withContext(Dispatchers.Default) { Prepared(PromptBuilder.memory(history,scenario,chosen.level),WordKnowledge.confirmed(history),WordKnowledge.reviewWords(history),WordKnowledge.recentComments(history)) }
+                val data=withContext(Dispatchers.Default) { Prepared(PromptBuilder.memory(history,scenario,chosen.level),WordKnowledge.reviewWords(history)) }
                 val key=withContext(Dispatchers.IO) { access.read() }
-                if(active.value) realtime.start(chosen,key,scenario,data.memory,reset=reset,knownWords=data.words,reviewWords=data.review,recentComments=data.comments)
+                if(active.value) realtime.start(chosen,key,scenario,data.memory,reset=reset,reviewWords=data.review)
             } catch(cancelled:CancellationException) { throw cancelled }
             catch(_:Exception) { realtime.stop();active.value=false;notice.value="Nie udało się przygotować rozmowy. Klucz i historia pozostają zapisane. Spróbuj ponownie." }
         }
@@ -148,7 +142,7 @@ class LocoViewModel(app: Application) : AndroidViewModel(app) {
         if (active.value && mutedBeforeEditing) realtime.mute()
     }
     fun mute() = realtime.mute()
-    fun lessonAction(action:com.locospanish.ai.tutor.LessonAction) = realtime.action(action)
+    fun review(start: Boolean) = if(start) realtime.startReview() else realtime.stopReview(settings.value.forDialog())
     fun help(text: String) = realtime.command(text)
     fun preview() {
         if(sampling.value) return
@@ -172,6 +166,3 @@ class LocoViewModel(app: Application) : AndroidViewModel(app) {
     }
     override fun onCleared() { realtime.stop() }
 }
-
-
-

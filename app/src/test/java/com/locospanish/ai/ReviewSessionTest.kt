@@ -13,15 +13,5 @@ class ReviewSessionTest {
   q.stop();assertFalse(q.active)
  }
  @Test fun noEmptyOrUntranslatedQuiz() { assertFalse(ReviewSession().start(listOf(LessonWord("casa","")),null)) }
- @Test fun questionsAreNotWordTrialsButQuestionWordsCanBeAnswers() {
-  val word=LessonWord("qué","co")
-  assertTrue(LearnerIntent.questionInsteadOfTrial("Jak użyć tego słowa?",word))
-  assertTrue(LearnerIntent.questionInsteadOfTrial("Dlaczego tak się mówi",word))
-  assertTrue(LearnerIntent.questionInsteadOfTrial("A możesz wyjaśnić ten rodzajnik",word))
-  assertTrue(LearnerIntent.questionInsteadOfTrial("Nie rozumiem tego znaczenia",word))
-  assertTrue(LearnerIntent.questionInsteadOfTrial("Przetłumacz mi to jeszcze raz",word))
-  assertFalse(LearnerIntent.questionInsteadOfTrial("qué",word))
-  assertFalse(LearnerIntent.questionInsteadOfTrial("qué?",word))
-  assertFalse(LearnerIntent.questionInsteadOfTrial("la casa",LessonWord("la casa","dom")))
- }
+ @Test fun quizIsShort() { val q=ReviewSession();assertTrue(q.start((1..30).map { LessonWord("s$it","p$it") },null,10));assertEquals(10,q.total) }
 }

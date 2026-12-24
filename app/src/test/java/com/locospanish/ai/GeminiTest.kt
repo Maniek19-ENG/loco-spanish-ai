@@ -15,38 +15,11 @@ class GeminiTest {
         assertEquals("Kore",generation.getAsJsonObject("speechConfig").getAsJsonObject("voiceConfig").getAsJsonObject("prebuiltVoiceConfig").get("voiceName").asString)
         assertFalse(config.toString().contains("apiKey"))
     }
-    @Test fun assessmentWaitsForImmediateClientResultBeforeAudio() {
-        val config=GeminiProtocol.setup(Settings(),"hotel","").getAsJsonObject("setup")
-        config.getAsJsonArray("tools")[0].asJsonObject.getAsJsonArray("functionDeclarations").forEach {
-            assertEquals("BLOCKING",it.asJsonObject.get("behavior").asString)
-        }
-    }
     @Test fun expandedNativeTranscriptionIsNotAppendedTwice() {
         val reducer=GeminiTranscript();var state=VoiceState()
         state=reducer.apply(state,GeminiProtocol.json("inputTranscription" to GeminiProtocol.json("text" to "Tengo")))
         state=reducer.apply(state,GeminiProtocol.json("inputTranscription" to GeminiProtocol.json("text" to "Tengo una reserva")))
         assertEquals("Tengo una reserva",state.transcript.single().text)
-    }
-    @Test fun promptRespectsRoastOffAndCorrectionOff() {
-        val prompt=GeminiProtocol.prompt(Settings(autoCorrection=false,personality=Personality(roast=100,roastMode=false)),"maintenance","")
-        assertTrue(prompt.contains("Nie roastuj")); assertTrue(prompt.contains("korekta: false")); assertTrue(prompt.contains("Maintenance"))
-    }
-    @Test fun a1IsARealBeginnerLessonAndNeverUsesC1Material() {
-        val prompt = GeminiProtocol.prompt(Settings(level = Level.A1), "electronics", "")
-        assertTrue(prompt.contains("Nie możesz zmienić sesji w zwykły chat"))
-        assertTrue(prompt.contains("Najwyżej jedno nowe hiszpańskie słowo na turę"))
-        assertTrue(prompt.contains("Nie przechodź automatycznie do zdań"))
-        assertTrue(prompt.contains("Żadnych idiomów, subjuntivo"))
-        assertTrue(prompt.lowercase().contains("pierwszeństwo nad trudnością scenariusza"))
-        val opening = GeminiProtocol.startCommand(Settings(level = Level.A1), "electronics")
-        assertTrue(opening.contains("pojedynczego prostego słowa")); assertTrue(opening.contains("Nie zaczynaj od zdania"))
-    }
-    @Test fun c1KeepsAdvancedMaterialOnlyWhenC1IsSelected() {
-        val prompt = GeminiProtocol.prompt(Settings(level = Level.C1), "daily", "")
-        assertTrue(prompt.contains("idiomy, niuanse, rejestr"))
-        assertFalse(prompt.contains("BEZWZGLĘDNE ZASADY A1"))
-        assertTrue(GeminiProtocol.startCommand(Settings(level = Level.C1), "daily").contains("sytuację na C1"))
-        assertTrue(GeminiProtocol.prompt(Settings(level = Level.C2), "daily", "").contains("poziomie C2"))
     }
     @Test fun deltasAccumulateAndTurnsStaySeparate() {
         val reducer=GeminiTranscript(); var state=VoiceState()

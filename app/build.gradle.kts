@@ -18,11 +18,11 @@ android {
     namespace = "com.locospanish.ai"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.locospanish.ai"
+        applicationId = "com.locospanish.v2"
         minSdk = 26
         targetSdk = 37
-        versionCode = 56
-        versionName = "2.3.25"
+        versionCode = 60
+        versionName = "2.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }

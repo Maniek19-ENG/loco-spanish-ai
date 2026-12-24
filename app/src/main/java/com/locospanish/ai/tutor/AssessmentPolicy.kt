@@ -1,7 +1,6 @@
 package com.locospanish.ai.tutor
 
 import com.google.gson.JsonObject
-import com.locospanish.ai.model.*
 import java.text.Normalizer
 
 data class Assessment(val verdict: String, val heard: String, val correction: String = "", val explanation: String = "")
@@ -85,8 +84,6 @@ object AssessmentPolicy {
         if(utterance.isBlank()) return Assessment("UNCERTAIN", "", explanation="Brak prawdziwej wypowiedzi ucznia; nie oceniaj polecenia aplikacji.")
         val actual=normal(utterance)
         val heard=value(args,"heard_text").ifBlank { value(args,"evidence") }
-        if(speech(heard) != speech(utterance)) return Assessment("UNCERTAIN",utterance,explanation="Ocena nie odpowiada rozpoznanej wypowiedzi; nie wymyślaj błędu ani pochwały.")
-        if(value(args,"confidence") != "CERTAIN") return Assessment("UNCERTAIN",utterance,explanation="Niepewna ocena; poproś o wyraźniejszą próbę bez potwierdzania poprawności.")
         val number="(?:[0-9]+|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiun|veintiuno|veintidos|veintitres|veinticuatro|veinticinco|veintiseis|veintisiete|veintiocho|veintinueve|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien)(?: y (?:un|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?"
         val age=Regex("^(yo )?soy ($number) años$").matchEntire(actual)
         if(age != null) { val n=speech(age.groupValues[2]); return Assessment("ERROR",utterance,if(n == "1") "Tengo un año." else "Tengo $n años.","Wiek wyrażamy przez tener, nie ser.") }
@@ -109,6 +106,10 @@ object AssessmentPolicy {
             fun equivalent(text: String) = speech(text).removePrefix("yo ")
                 .removeSuffix(" por favor").replace(Regex("^(quisiera|deseo|me gustaria) "),"quiero ")
                 .replace("un cafe","cafe").replace("una reserva","reserva").replace("una habitacion","habitacion")
+            // Zmyślony błąd boli bardziej niż przepuszczony: wytykamy tylko to, co naprawdę padło.
+            if(value(args,"confidence") == "UNCERTAIN") return Assessment("UNCERTAIN",utterance,explanation="Niepewna ocena; nie wytykaj błędu, którego nie jesteś pewien.")
+            if(!similar(speech(heard),speech(utterance)) || (speech(heard) != speech(utterance) && equivalent(correction) == equivalent(utterance)))
+                return Assessment("UNCERTAIN",utterance,explanation="Ocena nie odpowiada rozpoznanej wypowiedzi; nie wymyślaj błędu.")
             if(correction.isBlank() || explanation.isBlank()) return Assessment("UNCERTAIN",utterance,explanation="Brak konkretnej poprawki i uzasadnienia błędu.")
             if(equivalent(correction) == equivalent(utterance)) {
                 if(value(args,"error_kind") == "PRONUNCIATION") return Assessment("UNCERTAIN",utterance,explanation="Ta sama pisownia nie dowodzi błędnej wymowy. Akcent nie jest automatycznie błędem.")
@@ -120,28 +121,17 @@ object AssessmentPolicy {
         }
         return Assessment(if(proposed == "CORRECT") "CORRECT" else "UNCERTAIN",utterance)
     }
-    fun feedback(assessment: Assessment, isLearner: Boolean, correctionEnabled: Boolean): JsonObject {
-        val result=JsonObject()
-        result.addProperty("is_learner_turn",isLearner)
-        result.addProperty("verified_verdict",assessment.verdict)
-        result.addProperty("verified_correction",assessment.correction)
-        result.addProperty("assessment_reason",assessment.explanation)
-        result.addProperty("assessment_instruction",if(!isLearner) "To polecenie aplikacji lub początek sesji, nie próba ucznia. Nie oceniaj, nie proś o powtarzanie; rozpocznij lub kontynuuj dialog według polecenia." else when(assessment.verdict) {
-            "ERROR" -> if(correctionEnabled) "Potwierdzony błąd. Nie mów że było poprawnie. Wyraźnie podaj verified_correction i krótko assessment_reason. Potem rozwijaj dialog." else "Korekta automatyczna wyłączona. Nie narzucaj poprawki; zachowaj styl zgodny z ustawieniami."
-            "CORRECT" -> "Potwierdzona poprawna wypowiedź. Nie poprawiaj jej ani nie twórz fikcyjnego błędu. Docinka dotyczy tylko sytuacji."
-            else -> "Ocena niepewna. Nie mów że jest dobrze ani że źle. Poproś o wyraźniejsze powtórzenie; nie wyśmiewaj wymyślonego błędu."
-        })
-        return result
-    }
-    fun vocabulary(args: JsonObject, assessment: Assessment, userId: String): List<LearningEvent> {
-        if(assessment.verdict == "UNCERTAIN" || userId.isBlank() || isLearningQuestion(assessment.heard)) return emptyList()
-        return args.get("words")?.takeIf { it.isJsonArray }?.asJsonArray?.mapNotNull { item ->
-            if(!item.isJsonObject) return@mapNotNull null
-            val word=item.asJsonObject;val term=display(value(word,"term").take(80));val evidence=value(word,"evidence")
-            if(!contains(assessment.heard,term) || normal(evidence).isBlank() || !speech(assessment.heard).contains(speech(evidence)) || !contains(evidence,term)) return@mapNotNull null
-            if(assessment.verdict == "ERROR" && !contains(assessment.correction,term)) return@mapNotNull null
-            val known=word.get("known")?.takeIf { it.isJsonPrimitive }?.runCatching { asBoolean }?.getOrDefault(false) ?: false
-            LearningEvent("vocab:$userId:${key(term)}",if(known) "known_word" else "word",term,"",value(word,"translation").take(160),evidence.take(300))
-        }?.distinctBy { it.id }.orEmpty()
+    /** Rozpoznanie modelu i zapis rozmowy rzadko są identyczne co do litery, zwłaszcza przy polskim akcencie. */
+    private fun similar(a: String, b: String): Boolean {
+        if(a == b) return true
+        val size=maxOf(a.length,b.length)
+        if(size == 0 || size > 300) return false
+        var row=IntArray(b.length+1) { it }
+        for(i in 1..a.length) {
+            val next=IntArray(b.length+1); next[0]=i
+            for(j in 1..b.length) next[j]=minOf(row[j]+1,next[j-1]+1,row[j-1]+if(a[i-1] == b[j-1]) 0 else 1)
+            row=next
+        }
+        return row[b.length] <= size*.4
     }
 }

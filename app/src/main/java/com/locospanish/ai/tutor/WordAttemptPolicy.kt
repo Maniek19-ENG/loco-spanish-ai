@@ -5,7 +5,6 @@ object WordAttemptPolicy {
     private fun intent(text:String)=AssessmentPolicy.speech(text.lowercase().replace('ł','l'))
     fun newTopic(text:String)=Regex("^(?:chce .*?(?:uczyc|nauczyc|poznac|slowa|slowek|slowo)|ucz(?:my| mnie)?|naucz|zmien .*?(?:temat|scenariusz)|teraz .*?(?:slowa|ucz)|podaj (?:inne|nowe|nastepne) slowo|nastepne slowo|pomin .*slowo|quiero (?:aprender|estudiar)|ensename|otra palabra|cambia .*tema)\\b").containsMatchIn(intent(text))
     fun needsHelp(text:String)=Regex("^(?:nie (?:wiem|umiem|rozumiem|powiedzialem|slysze)|powtorz|wolniej|czekaj|tak|nie|ok|okej|dobrze|aha|mhm|jasne|spoko|dzieki|halo|hej|super|swietnie|wow|ha|haha|hahaha|hehe|stop|koniec|zakoncz)(?:\\b|$)").containsMatchIn(intent(text)) || AssessmentPolicy.isLearningQuestion(text)
-    fun wantsReference(text:String)=Regex("^(?:nie (?:wiem|umiem|rozumiem)|powtorz|wolniej|jak (?:powiedziec|sie mowi))\\b").containsMatchIn(intent(text))
     private val equivalents=listOf(setOf("habitacion","cuarto"),setOf("reserva","reservacion"),setOf("billete","boleto"),setOf("coche","carro","auto"))
     private fun compactRepeatedTrial(text:String):String {
         val tokens=AssessmentPolicy.speech(text).split(' ').filter { it.isNotBlank() }
@@ -58,7 +57,4 @@ object WordAttemptPolicy {
         return checked
     }
     fun canAdvance(word:LessonWord?,text:String,checked:Assessment)=word != null && text.isNotBlank() && !needsHelp(text) && !newTopic(text) && checked.verdict == "CORRECT" && matches(word,text)
-    fun hold(word:LessonWord?)="NIE PRZECHODŹ DO KOLEJNEGO SŁOWA. Nie zaliczono nowej poprawnej odpowiedzi. " +
-        (word?.let { "Aktualne zadanie: ${it.es} — ${it.pl}. " } ?: "") +
-        "Przy błędzie popraw tę próbę; przy pytaniu lub nie wiem pomóż krótko. Przy braku wypowiedzi czekaj na ucznia. Bez nowego słowa, bez fałszywej pochwały i bez kończenia lekcji."
 }

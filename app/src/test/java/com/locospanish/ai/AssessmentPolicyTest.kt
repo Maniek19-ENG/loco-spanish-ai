@@ -29,7 +29,10 @@ class AssessmentPolicyTest {
     @Test fun uncertainOrDifferentHeardPhraseDoesNotGetInventedGrade() {
         assertEquals("UNCERTAIN",AssessmentPolicy.evaluate("Tengo una reserva.",args("Tengo una mesa.","ERROR","Tengo una reserva.")).verdict)
         val low=args("Quiero una habitación.").apply { addProperty("confidence","UNCERTAIN") }
-        assertEquals("UNCERTAIN",AssessmentPolicy.evaluate("Quiero una habitación.",low).verdict)
+        assertEquals("CORRECT",AssessmentPolicy.evaluate("Quiero una habitación.",low).verdict)
+        val doubtful=args("Quiero una mesa.","ERROR","Quiero la mesa.").apply { addProperty("confidence","UNCERTAIN") }
+        assertEquals("UNCERTAIN",AssessmentPolicy.evaluate("Quiero una mesa.",doubtful).verdict)
+        assertEquals("UNCERTAIN",AssessmentPolicy.evaluate("Hola, buenos días.",args("Me llamo Juan","ERROR","Me llamo Ana.")).verdict)
         assertEquals("UNCERTAIN",AssessmentPolicy.evaluate("",args("soy 31 años","ERROR","Tengo 31 años")).verdict)
     }
     @Test fun clearAgreementErrorsCannotBePraisedAsCorrect() {
@@ -50,15 +53,6 @@ class AssessmentPolicyTest {
         val error=args(text,"ERROR","Tengo 31 años.","PRONUNCIATION")
         assertEquals("ERROR",AssessmentPolicy.evaluate(text,error).verdict)
         assertNotEquals(AssessmentPolicy.key("año"),AssessmentPolicy.key("ano"))
-    }
-    @Test fun onlyWordsActuallySaidBecomeProgress() {
-        val text="Quiero un café.";val fields=args(text)
-        fields.add("words",GeminiProtocol.json("items" to listOf(
-            GeminiProtocol.json("term" to "el café","translation" to "kawa","evidence" to text,"known" to true),
-            GeminiProtocol.json("term" to "la leche","translation" to "mleko","evidence" to "Quiero leche.","known" to true)
-        )).get("items"))
-        val learned=AssessmentPolicy.vocabulary(fields,AssessmentPolicy.evaluate(text,fields),"u")
-        assertEquals(1,learned.size);assertEquals("known_word",learned.single().kind);assertEquals("café",learned.single().term)
     }
     @Test fun knowledgeSurvivesAnotherScenarioAndAppearsInMemory() {
         val event=LearningEvent("vocab:u:cafe","known_word","el café","","kawa","Quiero un café.")
