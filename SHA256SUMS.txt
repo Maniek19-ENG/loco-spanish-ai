@@ -4,3 +4,4 @@ aea15c3d1512f12d66da9b190b582df27a7d8cb04eb409f108f66b0ecc04a16a  archives/LOCO-
 7a9ce74cff467ca1bf60a4fcd9f05185acceda4d0f382434d393e17864262c5d  gradle/wrapper/gradle-wrapper.jar
 37d949d290cddd77d053a8b6d8d87519e807cbbcdada1c2d6662be2fa959b288  references/2.3.16/LOCO-Spanish-AI-2.3.16-ORYGINAL.apk
 f1877143442f2001ef0f09c5317aeaead5feb158873fdf4904c869a05d650981  references/2.3.8/LOCO-Spanish-AI-2.3.8-ORYGINAL.apk
+c5245129302be661613ed810493578a899776e1bf666bb368607ede709c41597  archives/LOCO-2.7.0.apk
