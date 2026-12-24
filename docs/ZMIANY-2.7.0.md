@@ -6,7 +6,7 @@
 - Śmiech przed ripostą działa od roastu 80 (w 2.6.0 od 90), raz na wypowiedź i tylko przy potwierdzonym błędzie.
 - Do postępów trafiają tylko słowa, które uczeń naprawdę powiedział.
 - Kula reaguje na rzeczywistą głośność głosu Loco i ucznia.
-- Usunięto silnik lekcji jednego słowa z 2.3.25 i osadzony instalator 2.3.24. Są na gałęzi main.
+- Usunięto silnik lekcji jednego słowa z 2.3.25 i osadzony instalator 2.3.24. Są pod znacznikiem [v2.3.25-ocena](https://github.com/Maniek19-ENG/loco-spanish-ai/tree/v2.3.25-ocena).
 
 ## Sprawdzone
 
