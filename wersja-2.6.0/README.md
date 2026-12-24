@@ -1,6 +1,6 @@
 # LOCO 2.6.0, kula jak w Ultronie
 
-Wydanie z 24 grudnia 2026. Instalator jest w wydaniu [v2.6.0-ultron](https://github.com/Maniek19-ENG/loco-spanish-ai/releases/tag/v2.6.0-ultron).
+Wydanie z 24 grudnia 2026. Instalator: [LOCO-2.6.0-KULA-ULTRONU.apk](../archives/LOCO-2.6.0-KULA-ULTRONU.apk).
 
 ## Co się zmieniło
 
