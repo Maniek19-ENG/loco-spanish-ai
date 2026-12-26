@@ -63,6 +63,6 @@ Klucz Gemini jest wpisywany w aplikacji i szyfrowany przez Android Keystore. Nie
 
 ## Budowanie i testy
 
-Otwórz ten folder w Android Studio lub użyj Gradle Wrapper. JDK 21, Android SDK 37, minSdk 26. `gradlew.bat testDebugUnitTest lintRelease assembleDebug assembleAndroidTest`. Wydanie aktualizujące istniejącą instalację wymaga dotychczasowego klucza podpisu, którego celowo tu nie ma. Sposób konfiguracji: README.md i keystore.properties.example.
+Otwórz ten folder w Android Studio lub użyj Gradle Wrapper. JDK 21, Android SDK 37, minSdk 26. `gradlew.bat testDebugUnitTest lintRelease assembleDebug assembleAndroidTest`. Wydanie aktualizujące istniejącą instalację wymaga dotychczasowego klucza podpisu, którego celowo tu nie ma. Sposób konfiguracji: docs/BUDOWANIE.md i keystore.properties.example.
 
 Raporty bieżącej weryfikacji są w `reports/`. Wyniki symulowanych rozmów nie są dowodem poprawnej wymowy, humoru, opóźnienia i rzeczywistej komunikacji z Gemini. Nie powtarzać zakończonych kontroli bez powodu; skupić się na odtwarzalnej skardze użytkownika i prawdziwej sesji.

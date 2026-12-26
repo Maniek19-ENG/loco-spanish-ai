@@ -1,46 +1,59 @@
-# LOCO Spanish AI
+# LOCO, a Spanish tutor you talk to
 
-Głosowa nauka hiszpańskiego na Androidzie: polskie objaśnienia, scenariusze, poziomy A1–C2, zapis poznanych słów i regulowany charakter nauczyciela — od spokojnego do ostrego roastu.
+An Android app for learning Spanish by speaking. You talk, the tutor answers out
+loud, and it stops as soon as you interrupt. Explanations are in Polish, because I
+wrote it for myself. The tutor's tone goes from calm to rude.
 
-**Aktualny kod: 2.7.0 · Android 8.0+**
+Version 2.7.0, Android 8.0 or newer. [Polish README](docs/README-PL.md).
 
-Wersja 2.7.0 łączy rozmowę i wygląd z 2.6.0 z odpytywaniem i poprawkami oceniania z 2.3.25. Szczegóły: [docs/ZMIANY-2.7.0.md](docs/ZMIANY-2.7.0.md).
+## What it does
 
-Instalator: [LOCO-2.7.0.apk](archives/LOCO-2.7.0.apk). Zainstaluj go na wcześniejszą wersję bez odinstalowywania, wtedy klucz i postępy zostają.
+- 18 scenarios, levels A1 to C2, and a record of the words you have actually said
+- a quiz of up to 10 words you already know, with the answer hidden until the second miss
+- speech in both directions through the Gemini Live API, with your own API key
 
-Pakiet to `com.locospanish.v2`, więc aplikacja aktualizuje wersje 2.4.0-2.6.0, a wersja 2.3.x zostaje na telefonie osobno. Kod 2.3.25 jest pod znacznikiem [v2.3.25-ocena](https://github.com/Maniek19-ENG/loco-spanish-ai/tree/v2.3.25-ocena).
+## How it is built
 
-## Otwórz projekt w innym AI
+| Folder | Job |
+|---|---|
+| `realtime/` | WebSocket to Gemini Live, tool calls, vocabulary loading |
+| `voice/` | microphone at 16 kHz PCM, playback at 24 kHz, choice of audio device |
+| `tutor/` | picks words, checks answers, runs the quiz |
+| `data/` | settings, history and the encrypted API key |
+| `ui/` | Jetpack Compose screens and the view model |
 
-Przekaż AI adres tego repozytorium lub sklonuj je:
+The model's verdict is not trusted on its own. `tutor/Grading.kt` checks it: it
+catches mistakes such as "yo quiere" and "un habitación", and throws out invented
+mistakes and late answers to the previous question.
+
+The API key is encrypted with AES-GCM, with the key held in the Android Keystore.
+
+## What has been tested
+
+- 91 logic tests for version 2.7.0
+- on an emulator: upgrade from 2.6.0 with the key and history kept, then a
+  conversation and a quiz against a stand-in server
+
+The tests do not cover a live conversation with Gemini, the Spanish voice or a
+phone's microphone.
+
+## Install
+
+Download [LOCO-2.7.0.apk](archives/LOCO-2.7.0.apk) and install it over the older
+version. Your key and progress stay.
+
+## Build
+
+JDK 21 and Android SDK 37:
 
 ```sh
-git clone https://github.com/Maniek19-ENG/loco-spanish-ai.git
+./gradlew testDebugUnitTest lintRelease assembleDebug
 ```
 
-**Punkt startowy: [ZACZNIJ_TUTAJ.md](ZACZNIJ_TUTAJ.md).** Zawiera wymagania użytkownika, stan projektu, konkretne zgłoszenia oraz miejsca wymagające dalszego sprawdzenia. [AGENTS.md](AGENTS.md) opisuje zasady pracy, [reports/STATUS.md](reports/STATUS.md) — faktyczny zakres testów, a [docs/BUDOWANIE.md](docs/BUDOWANIE.md) — budowanie i konfigurację podpisu.
+A release build that updates an existing install needs the private signing key,
+which is not in this repository. The rest of the documentation is in Polish, in
+[docs](docs).
 
-Proponowane polecenie dla AI: „Przeczytaj AGENTS.md, ZACZNIJ_TUTAJ.md i reports/STATUS.md. Naprawiaj ten projekt, zachowując postępy, zasoby i oryginalne instalatory. Przed uznaniem wydania za gotowe sprawdź rzeczywistą rozmowę z Gemini. Nie zastępuj tej weryfikacji samymi testami z atrapą serwera.”
+## License
 
-## Co jest w repozytorium
-
-| Ścieżka | Zawartość |
-| --- | --- |
-| `app/src/main/` | Kod aplikacji i komplet zasobów, w tym nagranie śmiechu. |
-| `app/src/test/`, `app/src/androidTest/` | Testy oceniania, lekcji, scenariuszy, ustawień, ekranu, audio i postępów. |
-| `gradle/`, `gradlew`, `gradlew.bat` | Gradle Wrapper i pliki potrzebne do budowania projektu. |
-| `references/` | Oryginalne APK 2.3.8 i 2.3.16, nagranie oraz materiał porównawczy z 2.3.8. |
-| `reports/`, `docs/` | Wyniki kontroli, opis napraw i ograniczenia weryfikacji. |
-| `archives/` | Instalatory zachowane z wcześniejszej publikacji. |
-
-Katalogi kompilacji, pamięć Gradle, ustawienia konkretnego komputera, klucz Gemini i prywatny klucz podpisu nie należą do repozytorium. Do aktualizowania istniejącej instalacji potrzebny jest dotychczasowy podpis; instrukcja użycia prywatnego pliku konfiguracyjnego jest w dokumentacji budowania.
-
-## Budowanie
-
-JDK 21 i Android SDK 37. Otwórz katalog w Android Studio albo uruchom:
-
-```powershell
-.\gradlew.bat testDebugUnitTest lintRelease assembleDebug assembleAndroidTest
-```
-
-Na Linux/macOS użyj `./gradlew`. APK debug pojawi się w `app/build/outputs/apk/debug/`. Wydanie release aktualizujące dotychczasową instalację wymaga prywatnej konfiguracji podpisu opisanej w [instrukcji budowania](docs/BUDOWANIE.md).
+MIT, see [LICENSE](LICENSE).
